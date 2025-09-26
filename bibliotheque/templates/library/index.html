@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Accueil - Bibliothèque{% endblock %}
+
+{% block content %}
+<div class="jumbotron bg-light p-5 rounded mb-4">
+    <h1 class="display-4">📚 Bienvenue à la Bibliothèque</h1>
+    <p class="lead">Système complet de gestion de bibliothèque</p>
+    <hr class="my-4">
+    <p>Gérez vos livres, lecteurs et réservations en toute simplicité.</p>
+    <a class="btn btn-primary btn-lg" href="{% url 'library:book_list' %}" role="button">Commencer</a>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body text-center">
+                <h2 class="display-4">{{ books_count }}</h2>
+                <p class="card-text">Livres</p>
+                <a href="{% url 'library:book_list' %}" class="btn btn-light btn-sm">Voir tous</a>
+                <a href="{% url 'library:book_create' %}" class="btn btn-outline-light btn-sm">Ajouter</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-success">
+            <div class="card-body text-center">
+                <h2 class="display-4">{{ readers_count }}</h2>
+                <p class="card-text">Lecteurs</p>
+                <a href="{% url 'library:reader_list' %}" class="btn btn-light btn-sm">Voir tous</a>
+                <a href="{% url 'library:reader_create' %}" class="btn btn-outline-light btn-sm">Ajouter</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body text-center">
+                <h2 class="display-4">{{ active_reservations_count }}</h2>
+                <p class="card-text">Réservations actives</p>
+                <a href="{% url 'library:reservation_list' %}" class="btn btn-light btn-sm">Voir toutes</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-white bg-info">
+            <div class="card-body text-center">
+                <h2 class="display-4">{{ recent_books|length }}</h2>
+                <p class="card-text">Nouveaux livres</p>
+                <a href="{% url 'admin:index' %}" class="btn btn-light btn-sm">Administration</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">📖 Derniers livres ajoutés</h3>
+                <a href="{% url 'library:book_list' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for book in recent_books %}
+                <a href="{% url 'library:book_detail' book.id %}" class="list-group-item list-group-item-action">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">{{ book.title }}</h6>
+                        <small class="text-muted">{{ book.year }}</small>
+                    </div>
+                    <p class="mb-1 text-muted">{{ book.author }}</p>
+                    <small class="{% if book.is_available %}text-success{% else %}text-danger{% endif %}">
+                        {% if book.is_available %}✅ Disponible{% else %}❌ Réservé{% endif %}
+                    </small>
+                </a>
+                {% empty %}
+                <div class="list-group-item text-muted">Aucun livre récent</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">🔄 Réservations récentes</h3>
+                <a href="{% url 'library:reservation_list' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for reservation in recent_reservations %}
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">{{ reservation.book.title }}</h6>
+                        <span class="badge {% if reservation.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                            {% if reservation.is_active %}Active{% else %}Annulée{% endif %}
+                        </span>
+                    </div>
+                    <p class="mb-1">Par <strong>{{ reservation.reader.name }}</strong></p>
+                    <small class="text-muted">Le {{ reservation.reservation_date|date:"d/m/Y à H:i" }}</small>
+                </div>
+                {% empty %}
+                <div class="list-group-item text-muted">Aucune réservation récente</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

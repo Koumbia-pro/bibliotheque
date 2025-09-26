@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer {{ object.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h2 class="mb-0">🗑️ Supprimer le lecteur</h2>
+            </div>
+            <div class="card-body">
+                <p class="lead">Êtes-vous sûr de vouloir supprimer le lecteur suivant ?</p>
+                
+                <div class="alert alert-warning">
+                    <h5>{{ object.name }}</h5>
+                    <p class="mb-0"><strong>Email:</strong> {{ object.email }}</p>
+                    <p class="mb-0"><strong>Inscrit le:</strong> {{ object.created_at|date:"d/m/Y" }}</p>
+                </div>
+                
+                {% if object.reservations.exists %}
+                <div class="alert alert-danger">
+                    <strong>Attention!</strong> Ce lecteur a {{ object.reservations.count }} réservation(s) associée(s).
+                    La suppression entraînera aussi la suppression de ces réservations.
+                </div>
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'library:reader_list' %}" class="btn btn-secondary me-md-2">Annuler</a>
+                        <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Livres - Bibliothèque{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>📚 Liste des Livres</h1>
+    <div>
+        <a href="{% url 'library:book_create' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Ajouter un livre
+        </a>
+        <a href="{% url 'admin:library_book_add' %}" class="btn btn-outline-primary">
+            Admin
+        </a>
+    </div>
+</div>
+
+<!-- Formulaire de recherche -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="q" class="form-label">Recherche</label>
+                <input type="text" name="q" class="form-control" placeholder="Titre ou auteur..." value="{{ query }}">
+            </div>
+            <div class="col-md-3">
+                <label for="year" class="form-label">Année</label>
+                <select name="year" class="form-select">
+                    <option value="">Toutes les années</option>
+                    {% for year_item in available_years %}
+                        <option value="{{ year_item }}" {% if year_item|stringformat:"s" == year %}selected{% endif %}>
+                            {{ year_item }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <div>
+                    <button type="submit" class="btn btn-primary">🔍 Filtrer</button>
+                    <a href="{% url 'library:book_list' %}" class="btn btn-outline-secondary">🔄 Reset</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Statistiques -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h4 class="text-primary">{{ books.paginator.count }}</h4>
+                <p class="mb-0">Total livres</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h4 class="text-success">{{ books|length }}</h4>
+                <p class="mb-0">Résultats</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liste des livres -->
+<div class="row">
+    {% for book in books %}
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ book.title }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ book.author }}</h6>
+                <p class="card-text">
+                    <span class="badge bg-secondary">{{ book.year }}</span>
+                    <span class="badge {% if book.is_available %}bg-success{% else %}bg-danger{% endif %} ms-1">
+                        {% if book.is_available %}Disponible{% else %}Réservé{% endif %}
+                    </span>
+                </p>
+            </div>
+            <div class="card-footer">
+                <div class="btn-group w-100" role="group">
+                    <a href="{% url 'library:book_detail' book.id %}" class="btn btn-outline-primary btn-sm">👁️ Détails</a>
+                    {% if book.is_available %}
+                        <a href="{% url 'library:reserve_book' book.id %}" class="btn btn-success btn-sm">📖 Réserver</a>
+                    {% else %}
+                        <button class="btn btn-outline-secondary btn-sm" disabled>Indisponible</button>
+                    {% endif %}
+                </div>
+                <div class="btn-group w-100 mt-1" role="group">
+                    <a href="{% url 'library:book_update' book.id %}" class="btn btn-outline-warning btn-sm">✏️ Modifier</a>
+                    <a href="{% url 'library:book_delete' book.id %}" class="btn btn-outline-danger btn-sm">🗑️ Supprimer</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info text-center">
+            <h4>📭 Aucun livre trouvé</h4>
+            <p>Aucun livre ne correspond à votre recherche.</p>
+            <a href="{% url 'library:book_list' %}" class="btn btn-primary">Voir tous les livres</a>
+            <a href="{% url 'library:book_create' %}" class="btn btn-success">Ajouter un livre</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

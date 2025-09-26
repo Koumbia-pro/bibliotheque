@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Lecteurs - Bibliothèque{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>👥 Liste des Lecteurs</h1>
+    <a href="{% url 'library:reader_create' %}" class="btn btn-success">
+        <i class="bi bi-person-plus"></i> Ajouter un lecteur
+    </a>
+</div>
+
+<div class="row">
+    {% for reader in readers %}
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ reader.name }}</h5>
+                <p class="card-text">
+                    <strong>📧 Email:</strong> {{ reader.email }}<br>
+                    <strong>📅 Inscrit le:</strong> {{ reader.created_at|date:"d/m/Y" }}<br>
+                    <strong>📚 Réservations:</strong> {{ reader.reservations.count }}
+                </p>
+                <div class="btn-group w-100" role="group">
+                    <a href="{% url 'library:reader_detail' reader.id %}" class="btn btn-outline-primary btn-sm">👁️ Détails</a>
+                    <a href="{% url 'library:reader_update' reader.id %}" class="btn btn-outline-warning btn-sm">✏️ Modifier</a>
+                    <a href="{% url 'library:reader_delete' reader.id %}" class="btn btn-outline-danger btn-sm">🗑️ Supprimer</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info text-center">
+            <h4>👥 Aucun lecteur</h4>
+            <p>Commencez par ajouter votre premier lecteur.</p>
+            <a href="{% url 'library:reader_create' %}" class="btn btn-success">Ajouter un lecteur</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

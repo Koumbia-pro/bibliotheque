@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ reader.name }} - Bibliothèque{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>👥 {{ reader.name }}</h1>
+    <div>
+        <a href="{% url 'library:reader_list' %}" class="btn btn-outline-secondary">← Retour</a>
+        <a href="{% url 'library:reader_update' reader.id %}" class="btn btn-warning">✏️ Modifier</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">Informations du lecteur</h3>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="30%">Nom:</th>
+                        <td>{{ reader.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>{{ reader.email }}</td>
+                    </tr>
+                    <tr>
+                        <th>Inscrit le:</th>
+                        <td>{{ reader.created_at|date:"d/m/Y à H:i" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Total réservations:</th>
+                        <td>{{ reader.reservations.count }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">Réservations actives</h3>
+            </div>
+            <div class="card-body">
+                {% for reservation in reservations %}
+                    {% if reservation.is_active %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <strong>{{ reservation.book.title }}</strong><br>
+                        <small class="text-muted">
+                            Réservé le {{ reservation.reservation_date|date:"d/m/Y" }}
+                            <a href="{% url 'library:cancel_reservation' reservation.id %}" 
+                               class="btn btn-sm btn-outline-warning"
+                               onclick="return confirm('Annuler cette réservation?')">
+                                Annuler
+                            </a>
+                        </small>
+                    </div>
+                    {% endif %}
+                {% empty %}
+                    <p class="text-muted">Aucune réservation active.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h3 class="mb-0">Historique complet des réservations</h3>
+    </div>
+    <div class="card-body">
+        {% if reservations %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Livre</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reservation in reservations %}
+                        <tr>
+                            <td>{{ reservation.book.title }}</td>
+                            <td>{{ reservation.reservation_date|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <span class="badge {% if reservation.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {% if reservation.is_active %}Active{% else %}Terminée{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                {% if reservation.is_active %}
+                                <a href="{% url 'library:cancel_reservation' reservation.id %}" 
+                                   class="btn btn-sm btn-warning"
+                                   onclick="return confirm('Annuler cette réservation?')">
+                                    Annuler
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted">Aucune réservation pour ce lecteur.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Réserver {{ book.title }} - Bibliothèque{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h2 class="mb-0">📖 Réserver "{{ book.title }}"</h2>
+            </div>
+            <div class="card-body">
+                <!-- Informations du livre -->
+                <div class="alert alert-info">
+                    <h5>Informations du livre</h5>
+                    <p class="mb-1"><strong>Titre:</strong> {{ book.title }}</p>
+                    <p class="mb-1"><strong>Auteur:</strong> {{ book.author }}</p>
+                    <p class="mb-0"><strong>Année:</strong> {{ book.year }}</p>
+                </div>
+
+                <!-- Formulaire de réservation -->
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="reader_name" class="form-label">Votre nom complet *</label>
+                        <input type="text" class="form-control" id="reader_name" name="reader_name" 
+                               placeholder="Ex: Jean Dupont" required value="{{ request.POST.reader_name }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="reader_email" class="form-label">Votre adresse email *</label>
+                        <input type="email" class="form-control" id="reader_email" name="reader_email" 
+                               placeholder="Ex: jean.dupont@email.com" required value="{{ request.POST.reader_email }}">
+                        <div class="form-text">
+                            Si vous avez déjà réservé un livre avec cet email, votre nom sera mis à jour automatiquement.
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="confirm_reading" required>
+                            <label class="form-check-label" for="confirm_reading">
+                                Je m'engage à venir chercher ce livre dans les 7 jours
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'library:book_list' %}" class="btn btn-secondary me-md-2">
+                            ← Retour à la liste
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            ✅ Confirmer la réservation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Informations supplémentaires -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5>📋 Conditions de réservation</h5>
+                <ul class="mb-0">
+                    <li>Un livre ne peut être réservé que par un seul lecteur à la fois</li>
+                    <li>La réservation est valable pour une durée de 7 jours</li>
+                    <li>Vous recevrez un email de confirmation (simulation)</li>
+                    <li>Vous pouvez annuler votre réservation à tout moment</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+    }
+</style>
+{% endblock %}
