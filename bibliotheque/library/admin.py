@@ -18,7 +18,7 @@ class BookAdmin(admin.ModelAdmin):
     is_available_display.short_description = 'Disponibilité'
 
 @admin.register(Reader)
-class ReaderAdmin(admin.ModelAdmin):
+class ReaderAdmin(admin.ModelAdmin): 
     list_display = ('name', 'email', 'reservations_count', 'created_at')
     search_fields = ('name', 'email')
     readonly_fields = ('created_at',)
